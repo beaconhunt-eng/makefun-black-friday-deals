@@ -42,10 +42,15 @@ export function sortDeals(list, sort) {
   return copy;
 }
 
+function dealMatchesQuery(deal, query) {
+  const searchable = [deal.title, deal.store, deal.category, deal.why].join(" ").toLowerCase();
+  return searchable.includes(query);
+}
+
 export function filterDeals(state) {
   const q = state.q.trim().toLowerCase();
   return deals.filter((d) => {
-    if (q && !`${d.title} ${d.store} ${d.category}`.toLowerCase().includes(q)) return false;
+    if (q && !dealMatchesQuery(d, q)) return false;
     if (state.category !== "all" && d.category !== state.category) return false;
     if (state.store !== "all" && d.store !== state.store) return false;
     if (state.minOff > 0 && percentOff(d) < state.minOff) return false;
