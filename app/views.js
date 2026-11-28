@@ -17,18 +17,16 @@ export function dealCard(d) {
   const pct = percentOff(d);
   const compare =
     d.also.length > 0
-      ? `<p class="compare">Also: ${d.also.map((a) => `${escape(a.store)} ${usd(a.price)}`).join(" · ")}</p>`
+      ? `<p class="compare">Also at ${d.also.map((a) => `<strong>${escape(a.store)} ${usd(a.price)}</strong>`).join(" · ")}</p>`
       : "";
   return `<article class="card">
   <div class="card-top"><span class="store">${escape(d.store)}</span><span class="cat">${escape(d.category)}</span></div>
   <h3><a href="#/deal/${encodeURIComponent(d.id)}">${escape(d.title)}</a></h3>
   <p class="price"><strong>${usd(d.price)}</strong> <s>${usd(d.was)}</s> <span class="off">−${pct}%</span></p>
-  <p class="save">You save ${usd(save(d))}</p>
-  <p class="verdict ${verdictClass(d.verdict)}">${escape(d.verdict)}</p>
-  <p class="why">${escape(d.why)}</p>
-  <p class="source">Price read in ${escape(d.source)}</p>
+  <p class="deal-meta"><span class="verdict ${verdictClass(d.verdict)}">${escape(d.verdict)}</span> <span class="save">Save ${usd(save(d))}</span></p>
   ${compare}
-  <p class="checked">Checked ${checkedLabel(d.checked)}</p>
+  <p class="why">${escape(d.why)}</p>
+  <p class="source">Checked ${checkedLabel(d.checked)} · read in ${escape(d.source)}</p>
   <p><a class="cta" href="${escape(d.url)}" target="_blank" rel="noopener">View at ${escape(d.store)} ↗</a></p>
 </article>`;
 }
@@ -94,11 +92,10 @@ export function controls(state) {
 export function topPickBanner() {
   const pick = [...deals].sort((a, b) => percentOff(b) - percentOff(a) || save(b) - save(a))[0];
   return `<aside class="toppick">
-  <p class="toppick-label">Best deal on the board</p>
-  <p class="toppick-title"><a href="#/deal/${encodeURIComponent(pick.id)}">${escape(pick.title)}</a></p>
-  <p class="toppick-price"><strong>${usd(pick.price)}</strong> <s>${usd(pick.was)}</s> <span class="off">−${percentOff(pick)}%</span> · save ${usd(save(pick))} at ${escape(pick.store)}</p>
-  <p class="toppick-why">${escape(pick.verdict)} — ${escape(pick.why)}</p>
-  <p><a class="cta" href="${escape(pick.url)}" target="_blank" rel="noopener">View at ${escape(pick.store)} ↗</a></p>
+  <div class="toppick-text">
+  <p class="toppick-title"><span class="toppick-label">Best deal on the board · ${escape(pick.verdict)}</span> <a href="#/deal/${encodeURIComponent(pick.id)}">${escape(pick.title)}</a> — <strong>${usd(pick.price)}</strong> <s>${usd(pick.was)}</s> <span class="off">−${percentOff(pick)}%</span> · save ${usd(save(pick))} at ${escape(pick.store)}</p>
+  </div>
+  <p class="toppick-cta"><a class="cta" href="${escape(pick.url)}" target="_blank" rel="noopener">View at ${escape(pick.store)} ↗</a></p>
 </aside>`;
 }
 
@@ -111,9 +108,13 @@ export function listPage(state) {
   const cards = shown.length > 0 ? shown.map(dealCard).join("") : `<p class="empty">No deal matches those filters. Try clearing the search or lowering the discount.</p>`;
   return `<section class="hero">
   <h1>Black Friday deals, checked by hand</h1>
-  <p class="lede">${deals.length} real deals from ${stores.length} stores, each price read on ${CHECKED_LABEL}. Every deal carries its store, its usual price, its discount, when it was checked, where the price was read, and an honest verdict.</p>
+  <p class="lede">${deals.length} real deals from ${stores.length} stores, each price read on ${CHECKED_LABEL}.</p>
   ${topPickBanner()}
-  <ul class="stats">
+</section>
+${controls(state)}
+<p class="count">${shown.length} of ${deals.length} deals shown · sorted best deal first</p>
+<div class="grid">${cards}</div>
+<ul class="stats">
     <li><strong>${deals.length}</strong> deals</li>
     <li><strong>${stores.length}</strong> stores</li>
     <li><strong>${newLows}</strong> new all-time lows</li>
@@ -121,13 +122,9 @@ export function listPage(state) {
     <li><strong>${strong}</strong> strong deals or new lows</li>
     <li><strong>${usd(biggest)}</strong> biggest single saving</li>
   </ul>
-</section>
-${controls(state)}
-<p class="count">${shown.length} of ${deals.length} deals shown</p>
-<div class="grid">${cards}</div>
 <section class="method">
   <h2>How these deals were checked</h2>
-  <p>Every price on this board was read again on 28 November 2026 in the deals source named on the deal, which names the store selling it; five deals from yesterday that could not be confirmed today were removed. The discount is worked out from the two prices shown, so it always adds up. A verdict of NEW LOW means a source called the price an all-time low; STRONG DEAL means 40% off or more; GOOD DEAL 25–39% off; ROUTINE SALE under 25% — a small cut, listed honestly instead of dressed up. Prices change fast on Black Friday and stock runs out, so check the price at the store before you buy.</p>
+  <p>Every price on this board was read again on 28 November 2026 (evening, UTC) in the deals source named on the deal, which names the store selling it; 24 deals from six new stores — Kohl's, Costco, Home Depot, Lowe's, Newegg and B&H — were added tonight, and any deal whose price could not be confirmed today was removed. The discount is worked out from the two prices shown, so it always adds up. A verdict of NEW LOW means a source called the price an all-time low; STRONG DEAL means 40% off or more; GOOD DEAL 25–39% off; ROUTINE SALE under 25% — a small cut, listed honestly instead of dressed up. Prices change fast on Black Friday and stock runs out, so check the price at the store before you buy.</p>
 </section>`;
 }
 
