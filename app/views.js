@@ -26,6 +26,7 @@ export function dealCard(d) {
   <p class="save">You save ${usd(save(d))}</p>
   <p class="verdict ${verdictClass(d.verdict)}">${escape(d.verdict)}</p>
   <p class="why">${escape(d.why)}</p>
+  <p class="source">Price read in ${escape(d.source)}</p>
   ${compare}
   <p class="checked">Checked ${checkedLabel(d.checked)}</p>
   <p><a class="cta" href="${escape(d.url)}" target="_blank" rel="noopener">View at ${escape(d.store)} ↗</a></p>
@@ -90,18 +91,32 @@ export function controls(state) {
 </form>`;
 }
 
+export function topPickBanner() {
+  const pick = [...deals].sort((a, b) => percentOff(b) - percentOff(a) || save(b) - save(a))[0];
+  return `<aside class="toppick">
+  <p class="toppick-label">Best deal on the board</p>
+  <p class="toppick-title"><a href="#/deal/${encodeURIComponent(pick.id)}">${escape(pick.title)}</a></p>
+  <p class="toppick-price"><strong>${usd(pick.price)}</strong> <s>${usd(pick.was)}</s> <span class="off">−${percentOff(pick)}%</span> · save ${usd(save(pick))} at ${escape(pick.store)}</p>
+  <p class="toppick-why">${escape(pick.verdict)} — ${escape(pick.why)}</p>
+  <p><a class="cta" href="${escape(pick.url)}" target="_blank" rel="noopener">View at ${escape(pick.store)} ↗</a></p>
+</aside>`;
+}
+
 export function listPage(state) {
   const shown = sortDeals(filterDeals(state), state.sort);
   const avg = Math.round(deals.reduce((s, d) => s + percentOff(d), 0) / deals.length);
   const biggest = Math.max(...deals.map((d) => save(d)));
   const strong = deals.filter((d) => d.verdict === "STRONG DEAL" || d.verdict === "NEW LOW").length;
+  const newLows = deals.filter((d) => d.verdict === "NEW LOW").length;
   const cards = shown.length > 0 ? shown.map(dealCard).join("") : `<p class="empty">No deal matches those filters. Try clearing the search or lowering the discount.</p>`;
   return `<section class="hero">
   <h1>Black Friday deals, checked by hand</h1>
   <p class="lede">${deals.length} real deals from ${stores.length} stores, each price read on ${CHECKED_LABEL}. Every deal carries its store, its usual price, its discount, when it was checked, where the price was read, and an honest verdict.</p>
+  ${topPickBanner()}
   <ul class="stats">
     <li><strong>${deals.length}</strong> deals</li>
     <li><strong>${stores.length}</strong> stores</li>
+    <li><strong>${newLows}</strong> new all-time lows</li>
     <li><strong>${avg}%</strong> average discount</li>
     <li><strong>${strong}</strong> strong deals or new lows</li>
     <li><strong>${usd(biggest)}</strong> biggest single saving</li>
@@ -112,7 +127,7 @@ ${controls(state)}
 <div class="grid">${cards}</div>
 <section class="method">
   <h2>How these deals were checked</h2>
-  <p>Each price was read on 27 November 2026 in the deals source named on the deal, which names the store selling it. The discount is worked out from the two prices shown, so it always adds up. A verdict of NEW LOW means a source called the price an all-time low; STRONG DEAL means 40% off or more; GOOD DEAL 25–39% off; ROUTINE SALE under 25% — a small cut, listed honestly instead of dressed up. Prices change fast on Black Friday and stock runs out, so check the price at the store before you buy.</p>
+  <p>Every price on this board was read again on 28 November 2026 in the deals source named on the deal, which names the store selling it; five deals from yesterday that could not be confirmed today were removed. The discount is worked out from the two prices shown, so it always adds up. A verdict of NEW LOW means a source called the price an all-time low; STRONG DEAL means 40% off or more; GOOD DEAL 25–39% off; ROUTINE SALE under 25% — a small cut, listed honestly instead of dressed up. Prices change fast on Black Friday and stock runs out, so check the price at the store before you buy.</p>
 </section>`;
 }
 
@@ -143,7 +158,7 @@ ${d.also.map((a) => `<tr><td>${escape(a.store)}</td><td>${usd(a.price)}</td><td>
 </dl>
 <p><a class="cta big" href="${escape(d.url)}" target="_blank" rel="noopener">View at ${escape(d.store)} ↗</a></p>
 ${compareRows}
-<p class="note">The discount is ${usd(d.was)} − ${usd(d.price)} = ${usd(save(d))} off, which is ${pct}%. Prices were read on 27 November 2026 and can change or sell out; check the price at the store before you buy.</p>`;
+<p class="note">The discount is ${usd(d.was)} − ${usd(d.price)} = ${usd(save(d))} off, which is ${pct}%. Prices were read again on 28 November 2026 and can change or sell out; check the price at the store before you buy.</p>`;
 }
 
 export function missingPage() {
