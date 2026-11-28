@@ -1,6 +1,6 @@
 // Deal Scout entry for black-friday-deal-finder-01 (Node 22, standard library
 // only). The site lives in app/ as plain static files — index.html, CSS and
-// ES modules, no build step, no network loads — and its 56 deals are data in
+// ES modules, no build step, no network loads — and its 80 deals are data in
 // app/data.js. This program hands the entry in: it copies app/ and
 // screenshots/ into the output directory and writes dossier.json with the
 // vendored make.fun library, which the scorer rebuilds and compares byte for
